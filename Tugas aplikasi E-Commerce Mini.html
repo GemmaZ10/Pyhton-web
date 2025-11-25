@@ -1,0 +1,1315 @@
+<!DOCTYPE html><html lang="id"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini E-Commerce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4A49C7'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-down {
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+<script src="https://puc.poecdn.net/authenticated_preview_page/syncedState.bd4eeeb8e8e02052ee92.js"></script></head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <h1 class="text-2xl font-bold text-primary">MiniShop</h1>
+                    <div class="hidden md:flex space-x-6">
+                        <button onclick="showSection('catalog')" class="nav-btn text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Katalog</button>
+                        <button onclick="showSection('admin')" class="nav-btn text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Admin</button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h4a2 2 0 002-2v-.5"></path>
+                        </svg>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="toggleUserMenu()" class="flex items-center space-x-2 p-2 text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span id="user-name" class="hidden md:block">Login</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <div class="md:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex justify-center space-x-8 py-3">
+            <button onclick="showSection('catalog')" class="nav-btn text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Katalog</button>
+            <button onclick="showSection('admin')" class="nav-btn text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Admin</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Catalog Section -->
+        <div id="catalog-section" class="section">
+            <!-- Category Filter -->
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-4">Katalog Produk</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterProducts('all')" class="category-btn bg-primary text-white px-4 py-2 rounded-lg text-base">Semua</button>
+                    <button onclick="filterProducts('elektronik')" class="category-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg text-base">Elektronik</button>
+                    <button onclick="filterProducts('baju-pria')" class="category-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg text-base">Baju Pria</button>
+                    <button onclick="filterProducts('baju-wanita')" class="category-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg text-base">Baju Wanita</button>
+                    <button onclick="filterProducts('fashion')" class="category-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg text-base">Fashion</button>
+                    <button onclick="filterProducts('rumah')" class="category-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg text-base">Rumah Tangga</button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="admin-section" class="section hidden">
+            <h2 class="text-2xl font-bold mb-6">Admin Panel</h2>
+            
+            <!-- Add Product Form -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">Tambah Produk Baru</h3>
+                <form id="add-product-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="product-name" placeholder="Nama Produk" class="input-field w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required="">
+                    <input type="number" id="product-price" placeholder="Harga" class="input-field w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required="">
+                    <select id="product-category" class="input-field w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required="">
+                        <option value="">Pilih Kategori</option>
+                        <option value="elektronik">Elektronik</option>
+                        <option value="baju-pria">Baju Pria</option>
+                        <option value="baju-wanita">Baju Wanita</option>
+                        <option value="fashion">Fashion</option>
+                        <option value="rumah">Rumah Tangga</option>
+                    </select>
+                    <input type="number" id="product-stock" placeholder="Stok" class="input-field w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required="">
+                    <textarea id="product-description" placeholder="Deskripsi Produk" class="input-field w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base col-span-full" rows="3"></textarea>
+                    <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg transition-colors col-span-full">Tambah Produk</button>
+                </form>
+            </div>
+
+            <!-- Products Management -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h3 class="text-lg font-semibold mb-4">Kelola Produk</h3>
+                <div id="admin-products-list" class="space-y-3">
+                    <!-- Admin product list will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-96 bg-white dark:bg-gray-800 shadow-2xl transform translate-x-full transition-transform duration-300 z-50 max-w-full">
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold">Keranjang Belanja</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-4">
+                <div id="cart-items" class="space-y-3">
+                    <!-- Cart items will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-gray-700 p-4">
+                <!-- Coupon Section -->
+                <div class="mb-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="coupon-input" placeholder="Kode kupon" class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <button onclick="applyCoupon()" class="bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors">Pakai</button>
+                    </div>
+                    <div id="coupon-message" class="text-sm mt-1"></div>
+                </div>
+                
+                <!-- Shipping -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Pilih Pengiriman</label>
+                    <select id="shipping-select" onchange="updateShipping()" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <option value="reguler">Reguler (2-3 hari) - Rp 10.000</option>
+                        <option value="express">Express (1 hari) - Rp 25.000</option>
+                        <option value="same-day">Same Day - Rp 50.000</option>
+                    </select>
+                </div>
+                
+                <!-- Total -->
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between" id="discount-row" style="display: none;">
+                        <span>Diskon:</span>
+                        <span id="discount-amount" class="text-green-600">-Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Ongkir:</span>
+                        <span id="shipping-cost">Rp 10.000</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-lg border-t border-gray-200 dark:border-gray-700 pt-2">
+                        <span>Total:</span>
+                        <span id="total-amount">Rp 10.000</span>
+                    </div>
+                </div>
+                
+                <button onclick="checkout()" class="w-full bg-primary hover:bg-primary-dark text-white py-3 rounded-lg font-semibold mt-4 transition-colors">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden" onclick="toggleCart()"></div>
+
+    <!-- User Menu Dropdown -->
+    <div id="user-menu" class="fixed top-16 right-4 w-64 bg-white dark:bg-gray-800 shadow-xl rounded-lg border border-gray-200 dark:border-gray-700 z-50 hidden">
+        <div id="user-menu-guest" class="p-4">
+            <div class="text-center mb-4">
+                <h3 class="font-semibold text-lg">Selamat Datang!</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Silakan login atau daftar</p>
+            </div>
+            <button onclick="openLoginModal()" class="w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg mb-2 transition-colors">Login</button>
+            <button onclick="openRegisterModal()" class="w-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 py-2 rounded-lg transition-colors">Daftar</button>
+        </div>
+        <div id="user-menu-logged" class="p-4 hidden">
+            <div class="border-b border-gray-200 dark:border-gray-700 pb-3 mb-3">
+                <h3 id="logged-user-name" class="font-semibold"></h3>
+                <p id="logged-user-email" class="text-sm text-gray-600 dark:text-gray-400"></p>
+            </div>
+            <button onclick="showSection('profile')" class="w-full text-left py-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-700 rounded mb-1 transition-colors">Profil Saya</button>
+            <button onclick="showOrderHistory()" class="w-full text-left py-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-700 rounded mb-1 transition-colors">Riwayat Pesanan</button>
+            <hr class="my-2 border-gray-200 dark:border-gray-700">
+            <button onclick="logout()" class="w-full text-left py-2 px-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors">Logout</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Login</h3>
+                <button onclick="closeLoginModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="login-email" required="" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="login-password" required="" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white py-3 rounded-lg font-semibold transition-colors">Login</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 dark:text-gray-400 mt-4">
+                Belum punya akun? 
+                <button onclick="switchToRegister()" class="text-primary hover:underline">Daftar di sini</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Daftar Akun</h3>
+                <button onclick="closeRegisterModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Nama Lengkap</label>
+                    <input type="text" id="register-name" required="" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="register-email" required="" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="register-password" required="" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Konfirmasi Password</label>
+                    <input type="password" id="register-confirm" required="" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white py-3 rounded-lg font-semibold transition-colors">Daftar</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 dark:text-gray-400 mt-4">
+                Sudah punya akun? 
+                <button onclick="switchToLogin()" class="text-primary hover:underline">Login di sini</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Payment Method Modal -->
+    <div id="payment-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Pilih Metode Pembayaran</h3>
+                <button onclick="closePaymentModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
+                <h4 class="font-semibold mb-3">Ringkasan Pesanan</h4>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span>Subtotal:</span>
+                        <span id="payment-subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between" id="payment-discount-row" style="display: none;">
+                        <span>Diskon:</span>
+                        <span id="payment-discount" class="text-green-600">-Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Ongkir:</span>
+                        <span id="payment-shipping">Rp 10.000</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-lg border-t border-gray-200 dark:border-gray-600 pt-2">
+                        <span>Total:</span>
+                        <span id="payment-total">Rp 10.000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="space-y-3">
+                <h4 class="font-semibold">Metode Pembayaran</h4>
+                
+                <!-- Credit Card -->
+                <div class="payment-method border border-gray-300 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:border-primary transition-colors" data-method="credit-card">
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="payment" value="credit-card" class="text-primary">
+                        <div>
+                            <div class="font-semibold">Kartu Kredit/Debit</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Visa, Mastercard, JCB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bank Transfer -->
+                <div class="payment-method border border-gray-300 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:border-primary transition-colors" data-method="bank-transfer">
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="payment" value="bank-transfer" class="text-primary">
+                        <div>
+                            <div class="font-semibold">Transfer Bank</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">BCA, Mandiri, BNI, BRI</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E-Wallet -->
+                <div class="payment-method border border-gray-300 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:border-primary transition-colors" data-method="e-wallet">
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="payment" value="e-wallet" class="text-primary">
+                        <div>
+                            <div class="font-semibold">E-Wallet</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">GoPay, OVO, DANA, ShopeePay</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cash on Delivery -->
+                <div class="payment-method border border-gray-300 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:border-primary transition-colors" data-method="cod">
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="payment" value="cod" class="text-primary">
+                        <div>
+                            <div class="font-semibold">Bayar di Tempat (COD)</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Bayar saat barang diterima</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Details Form -->
+            <div id="payment-details" class="mt-6 hidden">
+                <!-- Credit Card Form -->
+                <div id="credit-card-form" class="payment-form hidden">
+                    <h5 class="font-semibold mb-4">Detail Kartu Kredit</h5>
+                    <div class="space-y-4">
+                        <input type="text" placeholder="Nomor Kartu" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" placeholder="MM/YY" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            <input type="text" placeholder="CVV" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+                        <input type="text" placeholder="Nama Pemegang Kartu" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                    </div>
+                </div>
+
+                <!-- Bank Transfer Form -->
+                <div id="bank-transfer-form" class="payment-form hidden">
+                    <h5 class="font-semibold mb-4">Pilih Bank</h5>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="bank" value="bca" class="text-primary">
+                            <span>Bank BCA</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="bank" value="mandiri" class="text-primary">
+                            <span>Bank Mandiri</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="bank" value="bni" class="text-primary">
+                            <span>Bank BNI</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="bank" value="bri" class="text-primary">
+                            <span>Bank BRI</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- E-Wallet Form -->
+                <div id="e-wallet-form" class="payment-form hidden">
+                    <h5 class="font-semibold mb-4">Pilih E-Wallet</h5>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="ewallet" value="gopay" class="text-primary">
+                            <span>GoPay</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="ewallet" value="ovo" class="text-primary">
+                            <span>OVO</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="ewallet" value="dana" class="text-primary">
+                            <span>DANA</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="radio" name="ewallet" value="shopeepay" class="text-primary">
+                            <span>ShopeePay</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- COD Form -->
+                <div id="cod-form" class="payment-form hidden">
+                    <h5 class="font-semibold mb-4">Bayar di Tempat (COD)</h5>
+                    <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                        <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                            Anda akan membayar secara tunai kepada kurir saat barang diterima. 
+                            Pastikan jumlah uang pas atau siapkan uang kembalian.
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium mb-2">Catatan untuk Kurir (Opsional)</label>
+                        <textarea placeholder="Contoh: Tolong hubungi sebelum datang" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="processPayment()" class="w-full bg-primary hover:bg-primary-dark text-white py-3 rounded-lg font-semibold mt-6 transition-colors">
+                Bayar Sekarang
+            </button>
+        </div>
+    </div>
+
+    <!-- Profile Section -->
+    <div id="profile-section" class="section hidden">
+        <h2 class="text-2xl font-bold mb-6">Profil Saya</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h3 class="text-lg font-semibold mb-4">Informasi Akun</h3>
+                <form id="profile-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Nama Lengkap</label>
+                        <input type="text" id="profile-name" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="profile-email" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Nomor Telepon</label>
+                        <input type="tel" id="profile-phone" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Alamat</label>
+                        <textarea id="profile-address" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg transition-colors">Update Profil</button>
+                </form>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h3 class="text-lg font-semibold mb-4">Riwayat Pesanan</h3>
+                <div id="order-history" class="space-y-3">
+                    <p class="text-gray-500 text-center py-4">Belum ada pesanan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-start mb-4">
+                <h3 id="modal-product-name" class="text-xl font-bold"></h3>
+                <button onclick="closeProductModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="mb-4">
+                <div id="modal-product-image" class="w-full h-48 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg mb-4 flex items-center justify-center text-white text-4xl font-bold"></div>
+                <p id="modal-product-price" class="text-2xl font-bold text-primary mb-2"></p>
+                <p id="modal-product-description" class="text-gray-600 dark:text-gray-400 mb-4"></p>
+                <p id="modal-product-stock" class="text-sm text-gray-500 dark:text-gray-400"></p>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="updateModalQuantity(-1)" class="w-10 h-10 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center text-xl font-bold">-</button>
+                <span id="modal-quantity" class="text-xl font-semibold w-8 text-center">1</span>
+                <button onclick="updateModalQuantity(1)" class="w-10 h-10 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center text-xl font-bold">+</button>
+            </div>
+            <button onclick="addToCartFromModal()" class="w-full bg-primary hover:bg-primary-dark text-white py-3 rounded-lg font-semibold transition-colors">
+                Tambah ke Keranjang
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // App State
+        let products = [
+            // Elektronik
+            { id: 1, name: 'Smartphone Android', price: 2500000, category: 'elektronik', description: 'Smartphone canggih dengan fitur terdepan', stock: 15 },
+            { id: 2, name: 'Laptop Gaming', price: 15000000, category: 'elektronik', description: 'Laptop gaming performa tinggi', stock: 8 },
+            
+            // Baju Pria
+            { id: 7, name: 'Kemeja Formal Pria', price: 250000, category: 'baju-pria', description: 'Kemeja formal berkualitas untuk acara resmi', stock: 20 },
+            { id: 8, name: 'Kaos Polo Pria', price: 180000, category: 'baju-pria', description: 'Kaos polo nyaman untuk sehari-hari', stock: 30 },
+            { id: 9, name: 'Jaket Denim Pria', price: 420000, category: 'baju-pria', description: 'Jaket denim stylish dan tahan lama', stock: 15 },
+            { id: 10, name: 'Sweater Rajut Pria', price: 320000, category: 'baju-pria', description: 'Sweater hangat untuk cuaca dingin', stock: 18 },
+            { id: 11, name: 'T-Shirt Distro Pria', price: 95000, category: 'baju-pria', description: 'T-shirt dengan desain kekinian', stock: 40 },
+            { id: 12, name: 'Hoodie Oversized Pria', price: 380000, category: 'baju-pria', description: 'Hoodie oversized yang trendy', stock: 25 },
+            
+            // Baju Wanita
+            { id: 13, name: 'Blouse Formal Wanita', price: 280000, category: 'baju-wanita', description: 'Blouse elegan untuk kerja dan acara formal', stock: 22 },
+            { id: 14, name: 'Dress Casual Wanita', price: 350000, category: 'baju-wanita', description: 'Dress casual yang nyaman dan stylish', stock: 18 },
+            { id: 15, name: 'Cardigan Rajut Wanita', price: 240000, category: 'baju-wanita', description: 'Cardigan hangat dengan desain feminin', stock: 20 },
+            { id: 16, name: 'Tank Top Wanita', price: 120000, category: 'baju-wanita', description: 'Tank top basic yang versatile', stock: 35 },
+            { id: 17, name: 'Blazer Kantor Wanita', price: 450000, category: 'baju-wanita', description: 'Blazer profesional untuk wanita karir', stock: 12 },
+            { id: 18, name: 'Tunik Bohemian Wanita', price: 290000, category: 'baju-wanita', description: 'Tunik dengan style bohemian yang unik', stock: 16 },
+            
+            // Fashion Umum
+            { id: 3, name: 'Kaos Premium', price: 150000, category: 'fashion', description: 'Kaos berkualitas premium dengan bahan terbaik', stock: 25 },
+            { id: 4, name: 'Sepatu Sneakers', price: 800000, category: 'fashion', description: 'Sepatu sneakers trendy dan nyaman', stock: 12 },
+            
+            // Rumah Tangga
+            { id: 5, name: 'Blender Multifungsi', price: 450000, category: 'rumah', description: 'Blender serbaguna untuk kebutuhan dapur', stock: 20 },
+            { id: 6, name: 'Set Panci Anti Lengket', price: 650000, category: 'rumah', description: 'Set panci berkualitas tinggi anti lengket', stock: 10 }
+        ];
+
+        let cart = [];
+        let appliedCoupon = null;
+        let shippingType = 'reguler';
+        let nextProductId = 19;
+
+        const coupons = {
+            'DISKON10': { type: 'percentage', value: 10, minPurchase: 100000 },
+            'HEMAT50K': { type: 'fixed', value: 50000, minPurchase: 500000 },
+            'GRATIS20': { type: 'percentage', value: 20, minPurchase: 1000000 }
+        };
+
+        const shippingCosts = {
+            'reguler': 10000,
+            'express': 25000,
+            'same-day': 50000
+        };
+
+        // Navigation
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-gray-700', 'dark:text-gray-300');
+            });
+            event.target.classList.remove('text-gray-700', 'dark:text-gray-300');
+            event.target.classList.add('text-primary');
+
+            if (sectionName === 'admin') {
+                loadAdminProducts();
+            }
+        }
+
+        // Products
+        function loadProducts(filter = 'all') {
+            const grid = document.getElementById('products-grid');
+            const filteredProducts = filter === 'all' ? products : products.filter(p => p.category === filter);
+            
+            grid.innerHTML = filteredProducts.map(product => `
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow fade-in cursor-pointer" onclick="openProductModal(${product.id})">
+                    <div class="w-full h-48 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg mb-4 flex items-center justify-center text-white text-2xl font-bold">
+                        ${product.name.charAt(0)}
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${product.name}</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-2">${product.description}</p>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xl font-bold text-primary">Rp ${product.price.toLocaleString('id-ID')}</span>
+                        <span class="text-sm text-gray-500">Stok: ${product.stock}</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); addToCart(${product.id})" class="w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-colors ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${product.stock === 0 ? 'disabled' : ''}>
+                        ${product.stock === 0 ? 'Stok Habis' : 'Tambah ke Keranjang'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts(category) {
+            loadProducts(category);
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            });
+            event.target.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            event.target.classList.add('bg-primary', 'text-white');
+        }
+
+        // Product Modal
+        let currentModalProduct = null;
+        let modalQuantity = 1;
+
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            currentModalProduct = product;
+            modalQuantity = 1;
+
+            document.getElementById('modal-product-name').textContent = product.name;
+            document.getElementById('modal-product-price').textContent = `Rp ${product.price.toLocaleString('id-ID')}`;
+            document.getElementById('modal-product-description').textContent = product.description;
+            document.getElementById('modal-product-stock').textContent = `Stok tersedia: ${product.stock}`;
+            document.getElementById('modal-quantity').textContent = modalQuantity;
+            
+            const imageEl = document.getElementById('modal-product-image');
+            imageEl.textContent = product.name.charAt(0);
+            imageEl.className = 'w-full h-48 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg mb-4 flex items-center justify-center text-white text-4xl font-bold';
+
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+            currentModalProduct = null;
+            modalQuantity = 1;
+        }
+
+        function updateModalQuantity(change) {
+            const newQuantity = modalQuantity + change;
+            if (newQuantity >= 1 && newQuantity <= currentModalProduct.stock) {
+                modalQuantity = newQuantity;
+                document.getElementById('modal-quantity').textContent = modalQuantity;
+            }
+        }
+
+        function addToCartFromModal() {
+            if (currentModalProduct && modalQuantity > 0) {
+                addToCart(currentModalProduct.id, modalQuantity);
+                closeProductModal();
+            }
+        }
+
+        // Shopping Cart
+        function addToCart(productId, quantity = 1) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock === 0) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            const totalQuantity = existingItem ? existingItem.quantity + quantity : quantity;
+
+            if (totalQuantity > product.stock) {
+                showNotification('Stok tidak mencukupi!', 'error');
+                return;
+            }
+
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ ...product, quantity });
+            }
+
+            updateCartDisplay();
+            showNotification('Produk ditambahkan ke keranjang!', 'success');
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+        }
+
+        function updateCartQuantity(productId, newQuantity) {
+            const item = cart.find(item => item.id === productId);
+            const product = products.find(p => p.id === productId);
+            
+            if (newQuantity <= 0) {
+                removeFromCart(productId);
+                return;
+            }
+
+            if (newQuantity > product.stock) {
+                showNotification('Stok tidak mencukupi!', 'error');
+                return;
+            }
+
+            if (item) {
+                item.quantity = newQuantity;
+                updateCartDisplay();
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center py-8">Keranjang kosong</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg flex items-center justify-center text-white font-bold">
+                            ${item.name.charAt(0)}
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-sm">${item.name}</h4>
+                            <p class="text-primary font-bold">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateCartQuantity(${item.id}, ${item.quantity - 1})" class="w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded text-sm font-bold">-</button>
+                            <span class="w-8 text-center text-sm">${item.quantity}</span>
+                            <button onclick="updateCartQuantity(${item.id}, ${item.quantity + 1})" class="w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded text-sm font-bold">+</button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 p-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            updateTotals();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Coupon System
+        function applyCoupon() {
+            const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+            const messageEl = document.getElementById('coupon-message');
+
+            if (!code) {
+                messageEl.textContent = '';
+                return;
+            }
+
+            const coupon = coupons[code];
+            if (!coupon) {
+                messageEl.textContent = 'Kode kupon tidak valid';
+                messageEl.className = 'text-sm mt-1 text-red-500';
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            if (subtotal < coupon.minPurchase) {
+                messageEl.textContent = `Minimum pembelian Rp ${coupon.minPurchase.toLocaleString('id-ID')}`;
+                messageEl.className = 'text-sm mt-1 text-red-500';
+                return;
+            }
+
+            appliedCoupon = coupon;
+            messageEl.textContent = 'Kupon berhasil diterapkan!';
+            messageEl.className = 'text-sm mt-1 text-green-500';
+            updateTotals();
+        }
+
+        // Shipping
+        function updateShipping() {
+            shippingType = document.getElementById('shipping-select').value;
+            updateTotals();
+        }
+
+        // Totals Calculation
+        function updateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            let discount = 0;
+
+            if (appliedCoupon && subtotal >= appliedCoupon.minPurchase) {
+                discount = appliedCoupon.type === 'percentage' 
+                    ? subtotal * (appliedCoupon.value / 100)
+                    : appliedCoupon.value;
+            }
+
+            const shipping = shippingCosts[shippingType];
+            const total = subtotal - discount + shipping;
+
+            document.getElementById('subtotal').textContent = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            document.getElementById('shipping-cost').textContent = `Rp ${shipping.toLocaleString('id-ID')}`;
+            document.getElementById('total-amount').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+
+            const discountRow = document.getElementById('discount-row');
+            if (discount > 0) {
+                document.getElementById('discount-amount').textContent = `-Rp ${discount.toLocaleString('id-ID')}`;
+                discountRow.style.display = 'flex';
+            } else {
+                discountRow.style.display = 'none';
+            }
+        }
+
+        // User Authentication
+        let currentUser = null;
+        let users = [
+            { id: 1, name: 'Admin User', email: 'admin@minishop.com', password: 'admin123', phone: '08123456789', address: 'Jakarta, Indonesia' }
+        ];
+        let orderHistory = [];
+        let nextUserId = 2;
+        let nextOrderId = 1;
+
+        function toggleUserMenu() {
+            const menu = document.getElementById('user-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                // Hide menu when clicking outside
+                setTimeout(() => {
+                    document.addEventListener('click', hideUserMenuOnClickOutside);
+                }, 0);
+            } else {
+                menu.classList.add('hidden');
+                document.removeEventListener('click', hideUserMenuOnClickOutside);
+            }
+        }
+
+        function hideUserMenuOnClickOutside(event) {
+            const menu = document.getElementById('user-menu');
+            const userButton = event.target.closest('button[onclick="toggleUserMenu()"]');
+            if (!menu.contains(event.target) && !userButton) {
+                menu.classList.add('hidden');
+                document.removeEventListener('click', hideUserMenuOnClickOutside);
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('user-menu').classList.add('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function openRegisterModal() {
+            document.getElementById('register-modal').classList.remove('hidden');
+            document.getElementById('user-menu').classList.add('hidden');
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('register-modal').classList.add('hidden');
+        }
+
+        function switchToRegister() {
+            closeLoginModal();
+            openRegisterModal();
+        }
+
+        function switchToLogin() {
+            closeRegisterModal();
+            openLoginModal();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                updateUserUI();
+                closeLoginModal();
+                showNotification('Login berhasil!', 'success');
+            } else {
+                showNotification('Email atau password salah!', 'error');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+
+            if (password !== confirm) {
+                showNotification('Password tidak cocok!', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                showNotification('Email sudah terdaftar!', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: nextUserId++,
+                name,
+                email,
+                password,
+                phone: '',
+                address: ''
+            };
+
+            users.push(newUser);
+            currentUser = newUser;
+            updateUserUI();
+            closeRegisterModal();
+            showNotification('Pendaftaran berhasil!', 'success');
+        });
+
+        function updateUserUI() {
+            const userName = document.getElementById('user-name');
+            const guestMenu = document.getElementById('user-menu-guest');
+            const loggedMenu = document.getElementById('user-menu-logged');
+            const loggedUserName = document.getElementById('logged-user-name');
+            const loggedUserEmail = document.getElementById('logged-user-email');
+
+            if (currentUser) {
+                userName.textContent = currentUser.name;
+                guestMenu.classList.add('hidden');
+                loggedMenu.classList.remove('hidden');
+                loggedUserName.textContent = currentUser.name;
+                loggedUserEmail.textContent = currentUser.email;
+                updateProfileForm();
+            } else {
+                userName.textContent = 'Login';
+                guestMenu.classList.remove('hidden');
+                loggedMenu.classList.add('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUserUI();
+            showSection('catalog');
+            showNotification('Logout berhasil!', 'success');
+        }
+
+        function updateProfileForm() {
+            if (currentUser) {
+                document.getElementById('profile-name').value = currentUser.name;
+                document.getElementById('profile-email').value = currentUser.email;
+                document.getElementById('profile-phone').value = currentUser.phone || '';
+                document.getElementById('profile-address').value = currentUser.address || '';
+            }
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            currentUser.name = document.getElementById('profile-name').value;
+            currentUser.email = document.getElementById('profile-email').value;
+            currentUser.phone = document.getElementById('profile-phone').value;
+            currentUser.address = document.getElementById('profile-address').value;
+
+            updateUserUI();
+            showNotification('Profil berhasil diupdate!', 'success');
+        });
+
+        function showOrderHistory() {
+            showSection('profile');
+            loadOrderHistory();
+        }
+
+        function loadOrderHistory() {
+            const container = document.getElementById('order-history');
+            const userOrders = orderHistory.filter(order => order.userId === currentUser?.id);
+            
+            if (userOrders.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada pesanan</p>';
+                return;
+            }
+
+            container.innerHTML = userOrders.map(order => `
+                <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-semibold">Order #${order.id}</h4>
+                        <span class="text-sm text-gray-500">${order.date}</span>
+                    </div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                        ${order.items.length} item(s) • ${order.paymentMethod}
+                    </div>
+                    <div class="text-lg font-bold text-primary">
+                        Total: Rp ${order.total.toLocaleString('id-ID')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Payment System
+        let selectedPaymentMethod = null;
+
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Keranjang kosong!', 'error');
+                return;
+            }
+
+            if (!currentUser) {
+                showNotification('Silakan login terlebih dahulu!', 'error');
+                openLoginModal();
+                return;
+            }
+
+            openPaymentModal();
+        }
+
+        function openPaymentModal() {
+            updatePaymentSummary();
+            document.getElementById('payment-modal').classList.remove('hidden');
+            
+            // Setup payment method selection
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                    selectedPaymentMethod = radio.value;
+                    showPaymentDetails(selectedPaymentMethod);
+                });
+            });
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+            selectedPaymentMethod = null;
+            document.getElementById('payment-details').classList.add('hidden');
+            document.querySelectorAll('.payment-form').forEach(form => {
+                form.classList.add('hidden');
+            });
+        }
+
+        function updatePaymentSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            let discount = 0;
+
+            if (appliedCoupon && subtotal >= appliedCoupon.minPurchase) {
+                discount = appliedCoupon.type === 'percentage' 
+                    ? subtotal * (appliedCoupon.value / 100)
+                    : appliedCoupon.value;
+            }
+
+            const shipping = shippingCosts[shippingType];
+            const total = subtotal - discount + shipping;
+
+            document.getElementById('payment-subtotal').textContent = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            document.getElementById('payment-shipping').textContent = `Rp ${shipping.toLocaleString('id-ID')}`;
+            document.getElementById('payment-total').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+
+            const paymentDiscountRow = document.getElementById('payment-discount-row');
+            if (discount > 0) {
+                document.getElementById('payment-discount').textContent = `-Rp ${discount.toLocaleString('id-ID')}`;
+                paymentDiscountRow.style.display = 'flex';
+            } else {
+                paymentDiscountRow.style.display = 'none';
+            }
+        }
+
+        function showPaymentDetails(method) {
+            document.getElementById('payment-details').classList.remove('hidden');
+            document.querySelectorAll('.payment-form').forEach(form => {
+                form.classList.add('hidden');
+            });
+            
+            if (method) {
+                const form = document.getElementById(method + '-form');
+                if (form) {
+                    form.classList.remove('hidden');
+                }
+            }
+        }
+
+        function processPayment() {
+            if (!selectedPaymentMethod) {
+                showNotification('Pilih metode pembayaran!', 'error');
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            let discount = 0;
+
+            if (appliedCoupon && subtotal >= appliedCoupon.minPurchase) {
+                discount = appliedCoupon.type === 'percentage' 
+                    ? subtotal * (appliedCoupon.value / 100)
+                    : appliedCoupon.value;
+            }
+
+            const shipping = shippingCosts[shippingType];
+            const total = subtotal - discount + shipping;
+
+            // Create order
+            const order = {
+                id: nextOrderId++,
+                userId: currentUser.id,
+                items: [...cart],
+                subtotal,
+                discount,
+                shipping,
+                total,
+                paymentMethod: getPaymentMethodName(selectedPaymentMethod),
+                date: new Date().toLocaleDateString('id-ID'),
+                timestamp: new Date()
+            };
+
+            orderHistory.push(order);
+
+            // Update product stock
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                if (product) {
+                    product.stock -= item.quantity;
+                }
+            });
+
+            // Show payment instructions
+            showPaymentInstructions(selectedPaymentMethod, total);
+
+            // Reset cart
+            cart = [];
+            appliedCoupon = null;
+            updateCartDisplay();
+            loadProducts();
+            loadAdminProducts();
+            closePaymentModal();
+            toggleCart();
+        }
+
+        function getPaymentMethodName(method) {
+            const names = {
+                'credit-card': 'Kartu Kredit',
+                'bank-transfer': 'Transfer Bank',
+                'e-wallet': 'E-Wallet',
+                'cod': 'Bayar di Tempat (COD)'
+            };
+            return names[method] || method;
+        }
+
+        function showPaymentInstructions(method, total) {
+            let instructions = '';
+            
+            switch(method) {
+                case 'credit-card':
+                    instructions = 'Pembayaran dengan kartu kredit telah diproses. Pesanan Anda akan segera diproses.';
+                    break;
+                case 'bank-transfer':
+                    instructions = `Transfer ke rekening BCA: 1234567890 a.n. MiniShop sebesar Rp ${total.toLocaleString('id-ID')}. Konfirmasi pembayaran akan diverifikasi dalam 1x24 jam.`;
+                    break;
+                case 'e-wallet':
+                    instructions = 'Silakan buka aplikasi e-wallet Anda dan selesaikan pembayaran. Pesanan akan diproses setelah pembayaran berhasil.';
+                    break;
+                case 'cod':
+                    instructions = `Pesanan sebesar Rp ${total.toLocaleString('id-ID')} akan dikirim. Siapkan uang pas untuk pembayaran kepada kurir.`;
+                    break;
+            }
+
+            showCustomDialog(
+                'Pembayaran Berhasil!',
+                instructions,
+                'OK',
+                () => {}
+            );
+        }
+
+        // Admin Functions
+        function loadAdminProducts() {
+            const list = document.getElementById('admin-products-list');
+            list.innerHTML = products.map(product => `
+                <div class="flex items-center justify-between p-4 bg-white dark:bg-gray-700 rounded-lg">
+                    <div class="flex-1">
+                        <h4 class="font-semibold">${product.name}</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">${product.category} | Rp ${product.price.toLocaleString('id-ID')} | Stok: ${product.stock}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editProduct(${product.id})" class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors text-sm">Edit</button>
+                        <button onclick="deleteProduct(${product.id})" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition-colors text-sm">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('add-product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('product-name').value;
+            const price = parseInt(document.getElementById('product-price').value);
+            const category = document.getElementById('product-category').value;
+            const stock = parseInt(document.getElementById('product-stock').value);
+            const description = document.getElementById('product-description').value;
+
+            if (!name || !price || !category || !stock) {
+                showNotification('Mohon isi semua field yang diperlukan!', 'error');
+                return;
+            }
+
+            const newProduct = {
+                id: nextProductId++,
+                name,
+                price,
+                category,
+                stock,
+                description: description || 'Tidak ada deskripsi'
+            };
+
+            products.push(newProduct);
+            loadProducts();
+            loadAdminProducts();
+            this.reset();
+            showNotification('Produk berhasil ditambahkan!', 'success');
+        });
+
+        function deleteProduct(id) {
+            showCustomDialog(
+                'Konfirmasi Hapus',
+                'Apakah Anda yakin ingin menghapus produk ini?',
+                'Hapus',
+                () => {
+                    products = products.filter(p => p.id !== id);
+                    cart = cart.filter(item => item.id !== id);
+                    loadProducts();
+                    loadAdminProducts();
+                    updateCartDisplay();
+                    showNotification('Produk berhasil dihapus!', 'success');
+                }
+            );
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('product-name').value = product.name;
+            document.getElementById('product-price').value = product.price;
+            document.getElementById('product-category').value = product.category;
+            document.getElementById('product-stock').value = product.stock;
+            document.getElementById('product-description').value = product.description;
+
+            deleteProduct(id);
+        }
+
+        // Utility Functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 slide-down ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showCustomDialog(title, message, buttonText, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
+                    <h3 class="text-lg font-bold mb-4">${title}</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors">Batal</button>
+                        <button onclick="this.closest('.fixed').remove(); (${onConfirm})()" class="px-4 py-2 bg-primary text-white hover:bg-primary-dark rounded transition-colors">${buttonText}</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Initialize
+        loadProducts();
+        updateCartDisplay();
+    </script>
+
+
+</body></html>
